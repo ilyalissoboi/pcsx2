@@ -1,6 +1,7 @@
 add_pcsx2_test(core_test
 	game_list_tests.cpp
 	game_list_database_tests.cpp
+	gs_local_memory_tests.cpp
 	patch_tests.cpp
 	shader_presets_tests.cpp
 	shader_chain_params_tests.cpp
