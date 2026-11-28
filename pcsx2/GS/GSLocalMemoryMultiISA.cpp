@@ -456,6 +456,28 @@ void GSLocalMemoryFunctions::WriteImage(GSLocalMemory& mem, int& tx, int& ty, co
 	const int l = (int)TRXPOS.DSAX;
 	const int r = l + (int)TRXREG.RRW;
 
+	// Slow path for odd width 4bpp, the fast path expects everything to be perfectly aligned and great,
+	// but things get hairy with 4bpp pixels and odd widths since the lowest size we can address is 8bits, it goes out of sync.
+	// Although I call this a slow path, it's probably faster than modifying the data alignment every other line.
+	// GT3 demo, Jak 2 Japanese subtitles, and the BG Dark Alliance minimap do this.
+	if (trbpp == 4 && (TRXREG.RRW & 0x1))
+	{
+		int count = 0;
+		const int b = TRXPOS.DSAY + (int)TRXREG.RRH;
+		// Keep the cursor at the next pixel's absolute coordinates, including across calls.
+		for (; ty < b; ty++, tx = l)
+		{
+			for (; tx < r; tx++, count++)
+			{
+				if (count >= (len * 2))
+					return;
+
+				mem.WritePixel4(tx & 0x7FF, ty & 0x7FF, src[count >> 1] >> ((count & 1) << 2), BITBLTBUF.DBP, BITBLTBUF.DBW);
+			}
+		}
+		return;
+	}
+
 	// finish the incomplete row first
 
 	if (tx != l)
@@ -471,26 +493,6 @@ void GSLocalMemoryFunctions::WriteImage(GSLocalMemory& mem, int& tx, int& ty, co
 	// Round up to the nearest byte (NFL 2K5 does r = 1, l = 0 bpp =4, causing divide by zero)
 	const int srcpitch = (((r - l) * trbpp) + 7) >> 3;
 	int h = len / srcpitch;
-
-	// Slow path for odd width 4bpp, the fast path expects everything to be perfectly aligned and great,
-	// but things get hairy with 4bpp pixels and odd widths since the lowest size we can address is 8bits, it goes out of sync.
-	// Although I call this a slow path, it's probably faster than modifying the data alignment every other line.
-	// GT3 demo, Jak 2 Japanese subtitles, and the BG Dark Alliance minimap do this.
-	if (trbpp == 4 && (TRXREG.RRW & 0x1))
-	{
-		int count = 0;
-		const int t = TRXPOS.DSAY;
-		const int b = t + (int)TRXREG.RRH;
-		for (int y = t; y < b; y++)
-		{
-			for (int x = l; x < r; x++)
-			{
-				mem.WritePixel4(x, y, src[count >> 1] >> ((count & 1) << 2), BITBLTBUF.DBP, BITBLTBUF.DBW);
-				count++;
-			}
-		}
-		return;
-	}
 
 	if (ra - la >= bsx && h > 0) // "transfer width" >= "block width" && there is at least one full row
 	{
