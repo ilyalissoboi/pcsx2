@@ -79,6 +79,7 @@ set(pcsx2Sources
 	Gif.cpp
 	Gif_Logger.cpp
 	Gif_Unit.cpp
+	GitHubUpdater.cpp
 	GS.cpp
 	GSDumpReplayer.cpp
 	Host.cpp
@@ -167,6 +168,7 @@ set(pcsx2Headers
 	GameList.h
 	Gif.h
 	Gif_Unit.h
+	GitHubUpdater.h
 	GS.h
 	GSDumpReplayer.h
 	Hardware.h

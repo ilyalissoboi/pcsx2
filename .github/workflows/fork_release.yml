@@ -36,6 +36,7 @@ jobs:
       configuration: CMake
       buildSystem: cmake
       cmakeFlags: -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
+      githubUpdaterRepo: ${{ github.repository }}
 
   # arm64, not upstream's x86-64 release job: the x86-64 deps script doesn't build librashader.
   build_macos:
@@ -46,6 +47,7 @@ jobs:
       artifactPrefixName: "PCSX2-macos-Qt-arm64"
       arch: arm64
       fork_release: true
+      githubUpdaterRepo: ${{ github.repository }}
 
   # The manifest itself fails the build if librashader or emusync is missing from the bundle.
   # Needs proper testing: the shader chain has not been exercised on Linux before this build.

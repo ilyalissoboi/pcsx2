@@ -44,6 +44,10 @@ on:
         required: false
         type: boolean
         default: false
+      githubUpdaterRepo:
+        required: false
+        type: string
+        default: ""
 
 jobs:
   build_windows_qt:
@@ -69,6 +73,19 @@ jobs:
         run: |
           echo "#define DEFAULT_UPDATER_CHANNEL \"stable\"" > ./pcsx2-qt/DefaultUpdaterChannel.h
           cat ./pcsx2-qt/DefaultUpdaterChannel.h
+
+      - name: Configure GitHub auto-updater
+        if: inputs.githubUpdaterRepo != ''
+        shell: bash
+        env:
+          UPDATER_REPO: ${{ inputs.githubUpdaterRepo }}
+        run: |
+          cat <<EOF > ./pcsx2-qt/GitHubUpdaterConfig.h
+          #pragma once
+          #define GITHUB_UPDATER_REPO "${UPDATER_REPO}"
+          #define GITHUB_UPDATER_ASSET_SUFFIX "-windows-x64-Qt.7z"
+          EOF
+          cat ./pcsx2-qt/GitHubUpdaterConfig.h
 
       - name: Prepare Artifact Metadata
         id: artifact-metadata

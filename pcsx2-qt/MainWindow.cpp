@@ -2243,13 +2243,17 @@ void MainWindow::checkForUpdates(bool display_message, bool force_check)
 			mbox.setTextFormat(Qt::RichText);
 
 			QString message;
-#ifdef _WIN32
-			message = tr("<p>Sorry, you are trying to update a PCSX2 version which is not an official GitHub release. To "
-						 "prevent incompatibilities, the auto-updater is only enabled on official builds.</p>"
-						 "<p>To obtain an official build, please download from the link below:</p>"
-						 "<p><a href=\"https://pcsx2.net/downloads/\">https://pcsx2.net/downloads/</a></p>");
+			const QString releases_url(AutoUpdaterDialog::getReleasesPageUrl());
+#if defined(_WIN32) || defined(__APPLE__)
+			message = tr("<p>Sorry, you are trying to update a PCSX2 build which is not an official GitHub release. To "
+						 "prevent incompatibilities, the auto-updater is only enabled on release builds.</p>"
+						 "<p>To obtain a release build, please download from the link below:</p>"
+						 "<p><a href=\"%1\">%1</a></p>")
+						  .arg(releases_url);
 #else
-			message = tr("Automatic updating is not supported on the current platform.");
+			message = tr("<p>Automatic updating is not supported on the current platform.</p>"
+						 "<p>You can download new releases from <a href=\"%1\">%1</a>.</p>")
+						  .arg(releases_url);
 #endif
 
 			mbox.setText(message);

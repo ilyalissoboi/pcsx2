@@ -26,6 +26,7 @@
 _ReSharper.*
 pcsx2.snapshot_*
 svnrev.h
+/pcsx2-qt/GitHubUpdaterConfig.h
 
 /build*
 /obj-*
