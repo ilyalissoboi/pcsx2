@@ -78,11 +78,14 @@ jobs:
           pattern: PCSX2-windows-*
           path: ./ci-artifacts/
 
+      # actions/download-artifact@v8 only creates a per-artifact subdirectory when a pattern
+      # matches multiple artifacts; give single-artifact downloads an explicit subdirectory so
+      # prepare-fork-release.sh and rename-release-assets.py always see one folder per platform.
       - name: Download the Flatpak Artifact
         uses: actions/download-artifact@v8
         with:
           pattern: PCSX2-linux-*
-          path: ./ci-artifacts/
+          path: ./ci-artifacts/linux-flatpak/
 
       - name: Verify and Package the Release Assets
         env:
@@ -121,7 +124,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           pattern: PCSX2-macos-*
-          path: ./ci-artifacts/
+          path: ./ci-artifacts/macos/
 
       # The notes list every package with its checksum, so they're rebuilt from the published files.
       - name: Download the Published Assets
