@@ -170,14 +170,34 @@ InterfaceSettingsWidget::InterfaceSettingsWidget(SettingsWindow* settings_dialog
 			tr("Automatically checks for updates to the program on startup. Updates can be deferred "
 			   "until later or skipped entirely."));
 
-		m_ui.autoUpdateTag->addItems(AutoUpdaterDialog::getTagList());
-		SettingWidgetBinder::BindWidgetToStringSetting(sif, m_ui.autoUpdateTag, "AutoUpdater", "UpdateTag",
-			AutoUpdaterDialog::getDefaultTag());
-		dialog()->registerWidgetHelp(m_ui.autoUpdateTag, tr("Update Channel"), tr("stable"),
-			tr("Selects whether the automatic updater checks for stable or nightly builds."));
+		const QStringList update_tags(AutoUpdaterDialog::getTagList());
+		if (update_tags.size() > 1)
+		{
+			m_ui.autoUpdateTag->addItems(update_tags);
+			SettingWidgetBinder::BindWidgetToStringSetting(sif, m_ui.autoUpdateTag, "AutoUpdater", "UpdateTag",
+				AutoUpdaterDialog::getDefaultTag());
+			dialog()->registerWidgetHelp(m_ui.autoUpdateTag, tr("Update Channel"), tr("stable"),
+				tr("Selects which release channel the automatic updater checks."));
+		}
+		else
+		{
+			m_ui.gridLayout_2->removeWidget(m_ui.updaterChannelLabel);
+			m_ui.updaterChannelLabel->hide();
+			m_ui.gridLayout_2->removeWidget(m_ui.autoUpdateTag);
+			m_ui.autoUpdateTag->hide();
+		}
 
-		//: Variable %1 shows the version number and variable %2 shows a timestamp.
-		m_ui.autoUpdateCurrentVersion->setText(tr("%1 (%2)").arg(AutoUpdaterDialog::getCurrentVersion()).arg(AutoUpdaterDialog::getCurrentVersionLocalDate()));
+		const QString current_version(AutoUpdaterDialog::getCurrentVersion());
+		const QString current_date(AutoUpdaterDialog::getCurrentVersionLocalDate());
+		if (!current_date.isEmpty())
+		{
+			//: Variable %1 shows the version number and variable %2 shows a timestamp.
+			m_ui.autoUpdateCurrentVersion->setText(tr("%1 (%2)").arg(current_version).arg(current_date));
+		}
+		else
+		{
+			m_ui.autoUpdateCurrentVersion->setText(current_version);
+		}
 		connect(m_ui.checkForUpdates, &QPushButton::clicked, this, []() { g_main_window->checkForUpdates(true, true); });
 	}
 	else

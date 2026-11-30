@@ -41,8 +41,8 @@ if [ -n "$PLATFORMS" ]; then
 		windows)
 			windows_dirs=("$SCAN_DIR"/*windows*/)
 			[ "${#windows_dirs[@]}" -eq 1 ] || fail "Expected one Windows artifact, found ${#windows_dirs[@]}"
-			for lib in librashader.dll emusync.dll; do
-				[ -f "${windows_dirs[0]}$lib" ] || fail "Windows package is missing $lib"
+			for required in librashader.dll emusync.dll updater.exe; do
+				[ -f "${windows_dirs[0]}$required" ] || fail "Windows package is missing $required"
 			done
 			(cd "${windows_dirs[0]}" && 7z a -mx=9 asset.7z ./*)
 			;;
